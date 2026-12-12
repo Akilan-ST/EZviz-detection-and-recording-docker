@@ -1,0 +1,13 @@
+api:
+  listen: "127.0.0.1:1985"
+rtsp:
+  listen: "127.0.0.1:8654"
+webrtc:
+  listen: ":8655"
+  candidates: ["${LAPTOP_IP}:8655"]
+srtp:
+  listen: ""
+streams:
+  ezviz_cam:
+    - rtsp://admin:${CAM_PASS}@${CAMERA_HOST}:554/H.264
+    - ffmpeg:ezviz_cam#audio=opus

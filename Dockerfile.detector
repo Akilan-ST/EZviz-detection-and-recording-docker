@@ -1,0 +1,10 @@
+FROM python:3.12-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg tzdata curl i965-va-driver && rm -rf /var/lib/apt/lists/* \
+ && pip install --no-cache-dir "opencv-python-headless==4.11.0.86" "onnxruntime==1.22.1" "numpy==2.2.6"
+RUN mkdir /models && cd /models \
+ && curl -fsSL --retry 3 -O https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_nano.onnx \
+ && echo "c789161ed43c8269fcd4e67c67eeeb4e80c622da2eb296a20bc6007bd18a0b7d  yolox_nano.onnx" | sha256sum -c -
+WORKDIR /app
+COPY app/ /app/
+ENV PYTHONUNBUFFERED=1 LIBVA_DRIVER_NAME=i965
+USER 1000:1000

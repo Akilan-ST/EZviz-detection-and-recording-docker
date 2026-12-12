@@ -1,0 +1,21 @@
+# secrets and local settings
+.env
+*.pem
+*.key
+
+# backups, reports, test output
+*.bak
+*-report-*.txt
+audiocheck*.sh
+test_clipper.py
+benchmark/
+_test/
+
+# footage, data and caches (never commit)
+FootageStorage/
+data/
+__pycache__/
+*.pyc
+*.mp4
+*.jpg
+*.onnx

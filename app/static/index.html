@@ -1,0 +1,342 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EZ Cam</title><link rel="icon" href="/icon.svg">
+<style>
+:root{--bg:#06050a;--card:#0d0b14;--btn:#13101c;--field:#0a0910;--line:rgba(167,139,250,.18);--txt:#e8e9ee;--mut:#a3a6b3;--red:#ff3b3b;--green:#5fd38d;--amber:#f5c451;--v:#a78bfa;--g:#f5c451}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(1200px 500px at 85% -10%,rgba(167,139,250,.08),transparent),var(--bg);color:var(--txt);font:14px/1.4 system-ui,sans-serif}
+button{font:inherit;color:var(--txt);background:var(--btn);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;min-height:36px}
+header{background:rgba(6,5,10,.92);display:flex;gap:8px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header b{font-size:17px;margin-right:8px;color:var(--g);letter-spacing:.06em;text-transform:uppercase;text-shadow:0 0 12px rgba(245,196,81,.45)}.tab.on{border-color:var(--g);color:var(--g);box-shadow:0 0 8px rgba(245,196,81,.25)}button:hover{border-color:var(--v)}.sp{flex:1}
+.pill{font-weight:700;border-radius:99px;padding:5px 12px;border:1px solid currentColor;color:var(--mut)}
+.rec{color:var(--red)}.warn{color:var(--amber)}.ok{color:var(--green)}.bad{color:var(--red)}
+main{padding:16px;max-width:1300px;margin:auto}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.screen{aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden;position:relative}
+.screen video,.screen ez-live{width:100%;height:100%;display:block;object-fit:contain}
+.bar{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+input[type=range]{accent-color:var(--v)}#seek{flex:1;min-width:140px}.vol{width:90px}
+.engine{text-align:center;padding:8px 0 14px}
+.bezel{width:168px;height:168px;margin:auto;border-radius:50%;padding:11px;background:conic-gradient(#777f8c,#1b1f26,#aab2bf,#20242c,#777f8c);box-shadow:0 10px 24px #000a}
+#start{width:100%;height:100%;border-radius:50%;border:5px solid #08090c;background:radial-gradient(circle at 38% 30%,#ff6a5f,#d3101a 45%,#6d0309);color:#fff;font-weight:800;letter-spacing:2px;font-size:20px;text-shadow:0 2px 3px #0009;box-shadow:inset 0 -8px 14px #0008,inset 0 5px 8px #fff4}
+#start small{display:block;font-size:11px;letter-spacing:3px}#start:active{transform:scale(.96)}#start:disabled{opacity:.6}
+.bezel.on{box-shadow:0 0 0 3px var(--red),0 0 30px var(--red)}
+#state{font-size:22px;font-weight:800;margin-top:14px}.mut{color:var(--mut)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:currentColor;margin-right:7px}
+.blink{animation:b 1.4s infinite}@keyframes b{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){.blink{animation:none}}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}dl div{background:var(--field);border-radius:8px;padding:8px}dt{color:var(--mut);font-size:12px}dd{margin:2px 0 0;font-weight:600}
+ul{list-style:none;padding:0;margin:6px 0 0;max-height:170px;overflow:auto;font-size:12px;color:var(--mut)}
+#alert{background:#3a1215;border:1px solid var(--red);border-radius:10px;padding:10px;margin-bottom:12px}
+.row{display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.row .open{flex:1;text-align:left;min-width:200px}
+form{max-width:320px;margin:15vh auto;display:grid;gap:10px}form input{padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--field);color:var(--txt);font:inherit}
+.badge{background:var(--red);color:#fff;border-radius:99px;padding:0 7px;margin-left:6px;font-size:12px;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;margin-top:12px}
+.shot{position:relative;aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden}.shot img{width:100%;height:100%;display:block}.shot svg{position:absolute;inset:0;width:100%;height:100%}
+.shot rect{fill:none;stroke:#f5c451;stroke-width:2;vector-effect:non-scaling-stroke}.shot rect.mo{stroke:#3ecbff;stroke-dasharray:5 4}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.chips button{min-height:32px;padding:4px 10px;border-radius:99px}.chips button.on{background:rgba(167,139,250,.2);border-color:var(--v);color:#fff}
+#batch{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;width:min(960px,calc(100% - 24px));max-height:40vh;overflow:auto;z-index:60;margin:0;box-shadow:0 0 0 1px var(--g),0 8px 30px #000e}#rev.hasb{padding-bottom:170px}
+select,input[type=text],input[type=time]{background:var(--field);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px;font:inherit}
+.forecast{margin-top:14px}.forecast dl{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-top:8px}
+#zbox{position:relative;max-width:760px;touch-action:none;cursor:crosshair;user-select:none;margin-top:8px}#zbox img{width:100%;display:block;border-radius:8px;min-height:120px;background:#000}
+.zone{position:absolute;border:2px solid var(--amber);background:#ffb02033}.zone button{position:absolute;top:0;right:0;min-height:26px;padding:0 8px}
+.set{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.seekwrap{position:relative;flex:1;min-width:140px;height:30px}.seekwrap #seek{position:absolute;inset:0;width:100%;margin:0}
+.mk{position:absolute;top:0;width:5px;height:100%;margin-left:-2px;border-radius:2px;z-index:2;cursor:pointer;border:0;padding:0;min-height:0;background:var(--g);box-shadow:0 0 6px var(--g)}.mk.end{background:var(--v);box-shadow:0 0 6px var(--v)}
+.mk:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:11px;color:var(--txt);background:#000d;padding:2px 6px;border-radius:4px;white-space:nowrap}
+.mrange{position:absolute;top:35%;height:30%;background:rgba(245,196,81,.35);border-radius:2px;pointer-events:none;z-index:1}#mstate{font-weight:700;min-width:110px}
+.pri{background:linear-gradient(135deg,#2a1f4d,#0d0b14);border-color:var(--g);color:var(--g);font-weight:600}
+.segs{display:flex;gap:6px;flex-wrap:wrap}.seg{border-radius:99px;min-height:40px;padding:8px 16px}.seg.on{border-color:var(--v);background:rgba(167,139,250,.22);color:#fff}
+.rtool{position:sticky;top:0;z-index:5}.rtool .set{margin:0}.rtool button{min-height:40px}
+.rc{padding:0;overflow:hidden;position:relative}.rc>*:not(.shot){margin-left:12px;margin-right:12px}.rc .shot{border-radius:0;cursor:pointer}.rc .chips{margin-top:10px}.rc .chips button{min-height:38px;padding:6px 12px}.rc>:last-child{margin-bottom:12px}
+.rc.sel{border-color:var(--g);box-shadow:0 0 0 2px var(--g)}
+.tick{position:absolute;top:8px;left:8px;width:30px;height:30px;z-index:3;accent-color:var(--g);cursor:pointer;margin:0;filter:drop-shadow(0 0 3px #000)}
+.tag{position:absolute;top:8px;right:8px;z-index:2;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:#000c;border:1px solid var(--line)}.tag.ok{color:var(--green)}.tag.ai{color:var(--v)}.tag.uns{color:var(--amber)}.tag.exp{top:36px;color:var(--amber);border-color:var(--amber)}
+.tm{position:absolute;left:8px;bottom:8px;z-index:2;font-size:12px;padding:2px 8px;border-radius:6px;background:#000c}
+.vt{margin-left:auto}.nopic{display:flex;align-items:center;justify-content:center;height:100%;color:var(--mut)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.acts button{min-height:40px}
+#batch{border-color:var(--g)}#batch b{font-size:16px;color:var(--g)}#batch .chips button{min-height:44px;padding:8px 16px;font-size:15px}#batch>*{margin-right:10px}
+</style></head><body>
+<form id="login" class="card" hidden><b>EZ Cam</b><input id="pw" type="password" placeholder="Password" autocomplete="current-password" required><button>Sign in</button><span id="lerr" class="bad"></span></form>
+<div id="app" hidden>
+<header><b>EZ Cam</b><button class="tab on" data-t="live">Live Feed</button><button class="tab" data-t="lib">Recordings</button><button class="tab" data-t="clip">Clips</button><button class="tab" data-t="sum">Summary</button><button class="tab" data-t="rev">Review<span id="badge" class="badge" hidden></span></button><button class="tab" data-t="det">Detection</button><span class="sp"></span><span id="pill" class="pill">…</span><button id="out">Sign out</button></header>
+<main><div id="alert" role="alert" hidden></div>
+<section id="live" class="grid">
+ <div class="card"><div class="screen" id="liveBox"></div>
+  <div class="bar"><button id="lplay">Stop</button><button id="liveBtn">● LIVE</button><button id="lmute">Unmute</button><input id="lvol" class="vol" type="range" min="0" max="1" step="0.05" value="1" aria-label="Live volume"><span class="sp"></span><button id="lfull">Fullscreen</button></div>
+  <div class="forecast"><b>Storage forecast</b><dl id="fc"></dl><p id="fcnote" class="mut"></p><p class="mut" style="margin-bottom:0">Camera outages</p><ul id="camlog"></ul></div></div>
+ <aside class="card">
+  <div class="engine"><div class="bezel" id="bezel"><button id="start" aria-pressed="false">START<small>RECORD</small></button></div><div id="state" aria-live="polite">…</div><div id="sub" class="mut"></div></div>
+  <dl id="stats"></dl><p class="mut" style="margin:12px 0 0">Recent activity</p><ul id="log"></ul>
+ </aside>
+</section>
+<section id="lib" hidden>
+ <div id="list" class="card"></div><div id="clist" class="card" hidden></div>
+ <div id="player" class="card" hidden><div class="bar" style="margin:0 0 10px"><button id="back">← Back</button><span id="title"></span></div>
+  <div class="screen"><video id="v" playsinline preload="metadata"></video></div>
+  <div class="bar"><button id="pp">Play</button><span id="cur">00:00:00</span><span class="seekwrap" id="seekwrap"><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek"></span><span id="dur">00:00:00</span><button id="vm">Mute</button><input id="vv" class="vol" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume"><button id="vf">Fullscreen</button></div>
+  <div class="bar" id="mrow" hidden><span id="mstate"></span><button id="mgo1">⤓ Movement starts</button><button id="mgo2">⤓ Movement ends</button><button id="mfull" hidden>Show full recording</button><span class="mut">Gold marker = movement starts, violet = movement ends (about 1 s accuracy)</span></div></div>
+</section>
+<section id="sum" hidden><div class="card"><div class="set" style="margin:0"><select id="sday" aria-label="Day"></select><button id="scopy">Copy text</button></div>
+ <div id="sbody"></div></div></section>
+<section id="rev" hidden>
+ <div class="card rtool"><div class="set" style="margin:0"><div id="rfilters" class="segs"></div><select id="rday" aria-label="Day"></select><button id="rrefresh">Refresh</button><button id="rall">☑ Select all shown</button><span id="rinfo" class="mut"></span></div>
+ <p class="mut" style="margin:8px 0 0">Tick the box on a picture to select it (Shift+tick selects a range); click a picture to watch it. Your labels are saved with each event. Marking False alarm deletes its clip at once. Reviewing an unsure clip with any other label keeps it 10 days instead of 5. They do not change what the detector does yet.</p></div>
+ <div id="cards" class="cards"></div><div id="rmore" hidden style="height:40px;text-align:center" class="mut">Loading more…</div>
+ <div id="batch" class="card" hidden><b id="bcount"></b><div id="bchips"></div></div>
+</section>
+<section id="det" hidden><div class="card">
+ <b>Detection</b><p id="dstat" class="mut"></p>
+ <div class="set"><label><input type="checkbox" id="den"> Detection on</label></div>
+ <div class="set">Day from <input type="time" id="dstart"> sensitivity <select id="dlevel"></select></div>
+ <div class="set">Night from <input type="time" id="nstart"> sensitivity <select id="nlevel"></select></div>
+ <p class="mut">Higher sensitivity catches smaller or fainter things and gives more false alarms. High is worth trying for cats and birds.</p>
+ <b>Ignore zones</b><p class="mut">Drag on the picture to cover roads, trees or neighbouring property. Anything centred inside a zone is ignored.</p>
+ <div id="zbox"><img id="zimg" alt="Latest camera picture (appears when the detector is running)" draggable="false"></div>
+ <div class="set"><button id="dsave">Save settings</button><button id="zpic">New picture</button><span id="dmsg" role="status"></span></div>
+</div></section></main></div>
+<script type="module">
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const hms=s=>{s=Math.max(0,Math.floor(s||0));return [s/3600,s/60%60,s%60].map(n=>String(Math.floor(n)).padStart(2,'0')).join(':')};
+const size=b=>b>=1e9?(b/1e9).toFixed(2)+' GB':(b/1e6).toFixed(1)+' MB';
+let mode='rec',wanted=false,day=null,scrollY0=0,timer=null,live=null,liveOn=true,lastMark=-1,lastNew=0,tries=0,camUp=false,wasUp=false,wantSound=false;
+
+async function api(url,opts={}){
+ const r=await fetch(url,{...opts,headers:{'X-EZ':'1','Content-Type':'application/json'}});
+ if(r.status===401&&url!=='/api/login'){showLogin();throw new Error('Signed out')}
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(j.error||'Request failed');return j}
+function showLogin(){clearInterval(timer);timer=null;stopLive();$('app').hidden=true;$('login').hidden=false}
+async function boot(){
+ try{await api('/api/days')}catch{showLogin();return}
+ $('login').hidden=true;$('app').hidden=false;tab('live');if(liveOn)startLive();refresh();timer=setInterval(refresh,3000)}
+$('login').onsubmit=async e=>{e.preventDefault();try{await api('/api/login',{method:'POST',body:JSON.stringify({password:$('pw').value})});$('pw').value='';$('lerr').textContent='';boot()}catch(x){$('lerr').textContent=x.message}};
+$('out').onclick=async()=>{await api('/api/logout',{method:'POST'});showLogin()};
+
+function view(t){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ const sec=t==='clip'?'lib':t;for(const id of ['live','lib','sum','rev','det'])$(id).hidden=sec!==id}
+function tab(t){mode=t==='clip'?'clip':'rec';view(t);closePlayer();fromReview=false;
+ if(t==='lib'){day=null;showDays()}else if(t==='clip'){day=null;showClipDays()}else if(t==='sum')loadSummary();else if(t==='rev')loadReview();else if(t==='det')loadSettings();else if(live)live.video?.play().catch(()=>{})}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+
+const LABEL={off:['NOT RECORDING','mut'],starting:['STARTING…','warn'],recording:['RECORDING','rec'],reconnecting:['NOT RECORDING: retrying','warn'],low_disk:['NOT RECORDING: disk low','bad']};
+async function refresh(){
+ let s;try{s=await api('/api/status')}catch(x){setState('NO CONNECTION','bad','Cannot reach EZ Cam');return}
+ const r=s.recorder,h=s.host;wanted=s.wanted;camUp=s.camera&&s.stream;
+ if(camUp&&!wasUp&&live&&performance.now()-lastNew>4000){tries=0;startLive(true)}wasUp=camUp;
+ let key=r.state||'off';
+ if(wanted&&key==='off')key='starting';if(!wanted&&key!=='off')key='stopping';
+ let [text,cls]=LABEL[key]||['STOPPING…','warn'],sub=wanted?'Recording is switched on':'Press START to record';
+ if(key==='recording'){sub='for '+hms(s.now-r.since)}else if(r.error)sub=r.error;
+ if(!s.alive){text='RECORDER NOT RESPONDING';cls='bad';sub='No heartbeat from the recorder service'}
+ setState(text,cls,sub);
+ $('start').firstChild.textContent=wanted?'STOP':'START';$('start').setAttribute('aria-pressed',wanted);
+ $('bezel').classList.toggle('on',s.alive&&key==='recording');
+ const perDay=s.per_day/1e9, room=r.free_gb-r.floor_gb;
+ const rows=[['Camera',s.camera?'Reachable':'Offline'],['Stream service',s.stream?'Running':'Down'],
+  ['Free space',r.free_gb!=null?r.free_gb+' GB':'—'],['Room above reserve',r.free_gb!=null?Math.max(0,room).toFixed(1)+' GB':'—'],
+  ['Space per day',perDay?size(s.per_day):'—'],['Sound in recording',r.audio===false?'NO AUDIO':r.audio?'Yes':'—'],['Days stored',s.days+' (keeps '+(r.keep_days??'—')+')'],
+  ['Saved footage',size(s.used)+' · '+s.files+' files'],['Current bitrate',r.mbps?r.mbps+' Mbps':'—'],
+  ['Current file',r.file?r.file.split('/')[1].split('_to_')[0].replaceAll('-',':')+' · '+size(r.size):'—'],
+  ['Detector',!s.detector.enabled?'Off':!s.detector.alive?'Not responding':s.detector.state==='running'?'Watching'+(s.detector.event_open?' · event now':''):'Waiting for video'],
+  ['Events today',s.events_today],['Clips today',s.clips_today+(s.clipper.pending?' · '+s.clipper.pending+' waiting to cut':'')],['Waiting for review',s.review.waiting+(s.review.expiring?' · '+s.review.expiring+' expire soon':'')],
+  ['AI speed',s.detector.ai_ms?s.detector.ai_ms+' ms · '+s.detector.profile:'—'],
+  ['CPU temperature',h.temp!=null?h.temp+' °C':'—'],['CPU load (1 min)',h.load+' / '+h.cores+' cores'],['Laptop uptime',Math.floor(h.uptime/86400)+'d '+hms(h.uptime%86400).slice(0,5)]];
+ tiles('stats',rows);
+ $('log').replaceChildren(...(r.events||[]).map(t=>el('li',t)));
+ const warn=[];
+ if(!s.alive)warn.push('The recorder is not responding.');else if(r.state==='low_disk')warn.push('Disk reserve reached. Recording is paused and new footage is not being saved. Free up space.');
+ else if(wanted&&r.state==='reconnecting')warn.push('Recording is on, but no video is being saved.');
+ const cam=s.camera_info||{};
+ if(!s.camera)warn.push('CAMERA OFFLINE'+(cam.up===false?' since '+clock(cam.since):'')+'. Check its power and Wi-Fi.');
+ const d=s.detector;
+ if(!s.clipper.alive)warn.push('The clip cutter is not responding. Recording and detection continue; clips are cut later.');
+ if(d.enabled&&!d.alive)warn.push('The detector is not responding. Recording is separate and continues.');else if(d.enabled&&s.camera&&d.state==='waiting_video')warn.push('The detector is not getting video.');
+ else if(d.enabled&&d.alive&&d.state==='running'&&d.fps&&d.fps<4)warn.push('The detector is falling behind ('+d.fps+' of 5 frames per second).');
+ $('alert').hidden=!warn.length;$('alert').textContent=warn.join(' ');document.title=(warn.length?'⚠ ':'')+'EZ Cam';
+ const n=s.review.waiting;$('badge').hidden=!n;$('badge').textContent=n+(s.review.expiring?' !':'');$('badge').title=s.review.expiring?s.review.expiring+' expire when the next day starts':'';
+ forecast(s.forecast);$('camlog').replaceChildren(...((cam.log||[]).length?cam.log:['No outages noted']).map(t=>el('li',t)));
+ $('dstat').textContent=!d.alive?'Detector not responding':`${d.state==='off'?'Off':d.state==='running'?'Watching':'Waiting for video'} · ${d.fps} fps · ${d.ai_per_s} AI checks/s${d.ai_ms?' · '+d.ai_ms+' ms':''} · ${d.decode} decoding · ${d.profile} profile (${d.level})`}
+const gb=b=>b>=1e8?(b/1e9).toFixed(1)+' GB':size(b);
+const clock=t=>new Date(t*1000).toLocaleTimeString('en-GB',{timeZone:'Asia/Kolkata'});
+function tiles(id,rows){$(id).replaceChildren(...rows.map(([k,v])=>{const d=el('div');d.append(el('dt',k),el('dd',v));return d}))}
+function forecast(f){const p=f.plan;
+ tiles('fc',[['Full recordings now',gb(f.recordings)],['Review data now',gb(f.pictures)],['Clips now',gb(f.clips)],['Recording per day',f.per_day?gb(f.per_day):'Collecting'],
+  ['Room above reserve',gb(f.room)+(f.per_day?' · '+(f.room/f.per_day).toFixed(1)+' days of video':'')],
+  ['Future: '+f.keep_days+' days full',f.per_day?gb(f.keep_days*f.per_day):'—'],['Future: 10 days confirmed',p?gb(p.confirmed):'Collecting'],['Future: 5 days unsure',p?gb(p.unsure):'Collecting'],['Future total',p?gb(p.total):'Collecting']]);
+ $('fcnote').textContent=p?`Estimate from ${f.analysed_hours} analysed hours: ${f.share.confirmed}% of time in confirmed events, ${f.share.unsure}% unsure. It changes with day, night and camera position.`:`Clip estimates appear after 1 analysed hour (now ${f.analysed_hours}). Rules: full video 2 days, unsure clips 5 days, confirmed 10 days, false alarms deleted at once.`}
+function setState(text,cls,sub){const dot=el('span',null,'dot'+(cls==='rec'?' blink':''));$('state').className=cls;$('state').replaceChildren(dot,text);$('sub').textContent=sub;$('pill').className='pill '+cls;$('pill').textContent=cls==='rec'?'● REC':text.split(':')[0]}
+$('start').onclick=async()=>{
+ if(wanted&&!confirm('Stop recording?'))return;
+ $('start').disabled=true;navigator.vibrate?.(40);
+ try{await api('/api/record',{method:'POST',body:JSON.stringify({recording:!wanted})});await refresh()}catch(x){alert(x.message)}
+ $('start').disabled=false};
+
+let loading;
+// auto=true is a retry by the watchdog; every second retry avoids WebRTC and uses MSE only
+async function startLive(auto){
+ liveOn=true;$('lplay').textContent='Stop';if(!auto)tries=0;
+ try{loading??=import('/video-rtc.js').then(({VideoRTC})=>customElements.define('ez-live',class extends VideoRTC{oninit(){super.oninit();this.video.controls=false;this.video.muted=!wantSound;this.video.onvolumechange=muteText}}));await loading}
+ catch{loading=null;$('liveBox').replaceChildren(el('p','Live service unavailable. It will retry, or press LIVE.','mut'));return}
+ if(!liveOn||$('app').hidden)return;
+ live?.remove();live=document.createElement('ez-live');live.mode=tries%2?'mse':'webrtc,mse';live.media='video,audio';$('liveBox').replaceChildren(live);live.src='/api/live';lastMark=-1;lastNew=performance.now();muteText()}
+function stopLive(){live?.remove();live=null;$('liveBox').replaceChildren()}
+function muteText(){const v=live?.video;$('lmute').textContent=!v||v.muted?'Tap for audio':'Mute';}
+$('lplay').onclick=()=>{if(live){liveOn=false;stopLive();$('lplay').textContent='Play'}else startLive()};
+$('liveBtn').onclick=()=>{wantSound=live?.video?!live.video.muted:wantSound;stopLive();startLive()};
+$('lmute').onclick=()=>{const v=live?.video;if(v){v.muted=!v.muted;wantSound=!v.muted;v.play().catch(()=>{})}};
+$('lvol').oninput=e=>{const v=live?.video;if(v){v.volume=+e.target.value;v.muted=v.volume===0}};
+$('lfull').onclick=()=>full($('liveBox'),live?.video);
+function full(box,v){document.fullscreenElement?document.exitFullscreen():box.requestFullscreen?box.requestFullscreen():v?.webkitEnterFullscreen?.()}
+// The badge follows real picture frames: with WebRTC the video clock keeps running even when the picture is frozen
+setInterval(()=>{const v=live?.video,b=$('liveBtn'),now=performance.now();let c='mut',t='● STOPPED';
+ if(liveOn&&!$('app').hidden){
+  if(document.hidden||$('live').hidden||v?.paused&&v.readyState>1){lastNew=now}
+  const q=v?.getVideoPlaybackQuality?.(),mark=!v?-1:q?q.totalVideoFrames:v.currentTime;
+  if(v&&mark!==lastMark){if(lastMark>=0&&mark>0){lastNew=now;tries=0;b.dataset.seen=now}lastMark=mark}
+  const age=now-(+b.dataset.seen||-1e9),behind=v?.buffered.length?v.buffered.end(v.buffered.length-1)-v.currentTime:0;
+  if(age<7000){const ok=!v.paused&&behind<3;c=ok?'ok':'bad';t=ok?'● LIVE':'● DELAYED'}else{c='bad';t=camUp?'● NO VIDEO · retrying':'● OFFLINE'}
+  if(camUp&&!document.hidden&&!$('live').hidden&&now-lastNew>Math.min(60000,15000*(1+tries/2))){tries++;delete b.dataset.seen;startLive(true)}}
+ b.className=c;b.textContent=t},1000);
+
+async function showDays(){
+ const list=$('list');let d;try{d=await api('/api/days')}catch(x){list.textContent=x.message;return}
+ list.replaceChildren(el('b','Recorded days'));
+ if(!d.length)list.append(el('p','No recordings yet. Press START on the Live Feed tab.','mut'));
+ for(const x of d){const row=el('div',null,'row'),b=el('button',`📁 ${x.date}   ·   ${x.count} files   ·   ${size(x.bytes)}`,'open');b.onclick=()=>{day=x.date;showFiles()};row.append(b);list.append(row)}}
+async function showFiles(){
+ const list=$('list');let f;try{f=await api('/api/files?date='+day)}catch(x){list.textContent=x.message;return}
+ const back=el('button','← All days');back.onclick=()=>{day=null;showDays()};
+ list.replaceChildren(back,el('b','  '+day));
+ for(const x of f){const row=el('div',null,'row'),q=new URLSearchParams({date:day,name:x.name});
+  const open=el('button',`${x.name}   ·   ${size(x.bytes)}   ·   ${x.active?'REC (watch in Live Feed)':hms(x.seconds)}`,'open'+(x.active?' rec':''));
+  open.disabled=x.active;open.onclick=()=>play(q,x.name);row.append(open);
+  if(!x.active){const dl=el('button','Download');dl.onclick=()=>{location.href='/api/video?'+q+'&download=1'};
+   const rm=el('button','Delete');rm.onclick=()=>{if(confirm(`Delete ${day} / ${x.name}? This cannot be undone.`))act('/api/file?'+q,'DELETE')};
+   row.append(dl,rm)}
+  list.append(row)}}
+async function showClipDays(){
+ const list=$('clist');let d;try{d=await api('/api/clip-days')}catch(x){list.textContent=x.message;return}
+ list.replaceChildren(el('b','Detection clips'));
+ if(!d.length)list.append(el('p','No clips yet. Clips are cut about a minute after the hourly recording that holds the event is saved.','mut'));
+ for(const x of d){const row=el('div',null,'row'),b=el('button',`🎞 ${x.date}   ·   ${x.count} clips   ·   ${size(x.bytes)}`,'open');b.onclick=()=>{day=x.date;showClipFiles()};row.append(b);list.append(row)}}
+let clipView=(()=>{try{return localStorage.getItem('clipView')||'grid'}catch(_){return 'grid'}})();
+function setClipView(m){clipView=m;try{localStorage.setItem('clipView',m)}catch(_){}showClipFiles()}
+function boxesSvg(boxes){const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 1 1');svg.setAttribute('preserveAspectRatio','none');
+ for(const [l,sc,x,y,w,h] of boxes||[]){const r=document.createElementNS(NS,'rect');Object.entries({x,y,width:w,height:h}).forEach(a=>r.setAttribute(...a));if(l==='motion')r.setAttribute('class','mo');svg.append(r)}return svg}
+function clipCard(x){const q=new URLSearchParams({date:day,name:x.name}),c=el('div',null,'card rc'),shot=el('div',null,'shot');
+ if(x.id){const img=el('img');img.loading='lazy';img.alt='Best detection picture';img.src='/api/event-image?id='+x.id;shot.append(img,boxesSvg(x.boxes))}else shot.append(el('div','No picture','nopic'));
+ const names=x.review?x.review.map(l=>l==='other'&&x.other?x.other:NAMES[l]).join(', '):'';
+ const text=x.review?'✓ '+names:x.status==='confirmed'?x.label.replaceAll('+',', ')+(x.conf?' '+Math.round(x.conf*100)+'%':''):x.id?'Unsure'+(x.conf?' '+Math.round(x.conf*100)+'%':''):x.name.slice(9,-4);
+ shot.append(el('span',text,'tag '+(x.review?'ok':x.status==='confirmed'?'ai':'uns')),el('span',x.name.slice(0,8).replaceAll('-',':')+' · '+size(x.bytes),'tm'));
+ shot.onclick=()=>play(q,x.name,0,'/api/clip?');
+ const dl=el('button','Download');dl.onclick=()=>{location.href='/api/clip?'+q+'&download=1'};
+ const rm=el('button','Delete');rm.onclick=()=>{if(confirm(`Delete clip ${day} / ${x.name}? This cannot be undone.`))clipAct('/api/clip?'+q)};
+ const acts=el('div',null,'acts');acts.append(dl,rm);c.append(shot,acts);return c}
+async function showClipFiles(){
+ const list=$('clist');let f;try{f=await api('/api/clip-files?date='+day)}catch(x){list.textContent=x.message;return}
+ const back=el('button','← All days');back.onclick=()=>{day=null;showClipDays()};
+ const vt=el('div',null,'segs vt');for(const [k,n] of [['grid','▦ Thumbnails'],['list','☰ List']]){const b=el('button',n,'seg'+(clipView===k?' on':''));b.onclick=()=>setClipView(k);vt.append(b)}
+ const bar=el('div',null,'bar');bar.style.margin='0 0 10px';bar.append(back,el('b','  '+day),vt);list.replaceChildren(bar);
+ if(clipView==='grid'&&f.length){const g=el('div',null,'cards');f.forEach(x=>g.append(clipCard(x)));list.append(g)}
+ else for(const x of f){const row=el('div',null,'row'),q=new URLSearchParams({date:day,name:x.name});
+  const open=el('button',`${x.name.slice(0,8).replaceAll('-',':')}   ·   ${x.name.slice(9,-4)}   ·   ${size(x.bytes)}`,'open');open.onclick=()=>play(q,x.name,0,'/api/clip?');row.append(open);
+  const dl=el('button','Download');dl.onclick=()=>{location.href='/api/clip?'+q+'&download=1'};
+  const rm=el('button','Delete');rm.onclick=()=>{if(confirm(`Delete clip ${day} / ${x.name}? This cannot be undone.`))clipAct('/api/clip?'+q)};
+  row.append(dl,rm);list.append(row)}
+ if(!f.length)list.append(el('p','No clips left on this day.','mut'))}
+async function clipAct(url){try{await api(url,{method:'DELETE'})}catch(x){alert(x.message)}showClipFiles()}
+async function act(url,method){try{await api(url,{method})}catch(x){alert(x.message)}showFiles()}
+const v=$('v');
+let marks=null,win=null,win0=null;
+const wlo=()=>win?win.a:0,whi=()=>win?Math.min(win.b,v.duration):v.duration;
+function setMarks(m){marks=m&&m.start!==undefined?{start:Math.max(0,m.start),end:Math.max(m.end,Math.max(0,m.start)+2)}:null;drawMarks()}
+function drawMarks(){document.querySelectorAll('#seekwrap .mk,#seekwrap .mrange').forEach(x=>x.remove());$('mrow').hidden=!marks;$('mfull').hidden=!win0;$('mfull').textContent=win?'Show full recording':'Show cut only';if(!marks){$('mstate').textContent='';return}if(!v.duration)return;
+ const lo=wlo(),span=whi()-lo;if(!(span>0))return;
+ const fr=t=>Math.max(0,Math.min(1,(t-lo)/span)),at=t=>`calc(8px + (100% - 16px) * ${fr(t)})`;
+ const r=el('div',null,'mrange');r.style.left=at(marks.start);r.style.width=`calc((100% - 16px) * ${Math.max(0,fr(marks.end)-fr(marks.start))})`;$('seekwrap').append(r);
+ for(const [k,t,txt] of [['start',marks.start,'Movement starts'],['end',marks.end,'Movement ends']]){if(t<lo||t>lo+span)continue;const b=el('button',null,'mk '+k);b.title=txt+' ('+hms(t-lo)+')';b.dataset.t=txt+' '+hms(t-lo);b.style.left=at(t);b.setAttribute('aria-label',txt);b.onclick=()=>{v.currentTime=t};$('seekwrap').append(b)}}
+$('mfull').onclick=()=>{win=win?null:win0;$('dur').textContent=hms(whi()-wlo());drawMarks();v.ontimeupdate()};
+$('mgo1').onclick=()=>{if(marks)v.currentTime=marks.start};$('mgo2').onclick=()=>{if(marks)v.currentTime=Math.min(marks.end,v.duration||marks.end)};
+let seekTo=0,fromReview=false;
+function play(q,name,at=0,base='/api/video?',m=null,w=null){scrollY0=scrollY;seekTo=at;win=win0=w;setMarks(m);if(base==='/api/clip?')api('/api/clip-marks?'+q).then(r=>{if(r&&r.start!==undefined)setMarks(r)}).catch(()=>{});$('list').hidden=true;$('clist').hidden=true;$('player').hidden=false;$('title').textContent=day+' / '+name;v.src=base+q;v.play().catch(()=>{});scrollTo(0,0)}
+function closePlayer(){win=win0=null;setMarks(null);v.pause();v.removeAttribute('src');v.load();$('player').hidden=true;$('list').hidden=mode==='clip';$('clist').hidden=mode!=='clip'}
+$('back').onclick=()=>{closePlayer();if(fromReview){fromReview=false;view('rev')}scrollTo(0,scrollY0)};
+$('pp').onclick=v.onclick=()=>{if(v.paused){if(win&&v.currentTime>=whi()-0.3)v.currentTime=wlo();v.play()}else v.pause()};
+v.onplay=v.onpause=()=>$('pp').textContent=v.paused?'Play':'Pause';
+v.onloadedmetadata=v.ondurationchange=()=>{$('dur').textContent=hms(whi()-wlo());drawMarks();if(seekTo){v.currentTime=seekTo;seekTo=0}};
+v.ontimeupdate=()=>{if(win){if(v.currentTime>whi()+0.05||(v.currentTime>=whi()&&!v.paused)){v.pause();v.currentTime=whi()}else if(v.currentTime<wlo()-0.5)v.currentTime=wlo()}$('cur').textContent=hms(v.currentTime-wlo());if(marks){const on=v.currentTime>=marks.start&&v.currentTime<=marks.end;$('mstate').textContent=on?'● Movement':'○ No movement';$('mstate').className=on?'warn':'mut'}$('seek').value=v.duration?Math.max(0,Math.min(1,(v.currentTime-wlo())/(whi()-wlo())))*1000:0};
+v.onerror=()=>{if(v.getAttribute('src'))$('title').textContent='This file cannot be played here. Try Download.'};
+$('seek').oninput=e=>{if(v.duration)v.currentTime=wlo()+e.target.value/1000*(whi()-wlo())};
+$('vm').onclick=()=>v.muted=!v.muted;v.onvolumechange=()=>$('vm').textContent=v.muted?'Unmute':'Mute';
+$('vv').oninput=e=>{v.volume=+e.target.value;v.muted=v.volume===0};
+$('vf').onclick=()=>full(v.parentElement,v);
+addEventListener('keydown',e=>{if($('player').hidden||$('lib').hidden||['INPUT','BUTTON'].includes(e.target.tagName))return;
+ if(e.key===' '){e.preventDefault();$('pp').click()}else if(e.key==='ArrowRight')v.currentTime+=10;else if(e.key==='ArrowLeft')v.currentTime-=10;else if(e.key==='m')v.muted=!v.muted;else if(e.key==='f')$('vf').click()});
+async function loadSummary(){const sel=$('sday');try{const d=await api('/api/summary-days');const cur=sel.value;sel.replaceChildren();const today=new Date().toLocaleDateString('en-CA');
+  const list=d.includes(today)?d:[today,...d];list.forEach(x=>{const o=document.createElement('option');o.value=x;o.textContent=x;sel.append(o)});if(cur&&list.includes(cur))sel.value=cur;await showSummary()}catch(x){$('sbody').textContent=x.message}}
+let sumText='';
+async function showSummary(){const b=$('sbody');try{const s=await api('/api/summary?date='+encodeURIComponent($('sday').value));sumText=s.text;b.replaceChildren();
+  if(!s.kinds.length){b.append(el('p','Nothing detected.','mut'));return}
+  s.kinds.forEach(k=>{b.append(el('b',k.kind.charAt(0).toUpperCase()+k.kind.slice(1)+' · '+k.count+(k.count>1?' events':' event')));const ul=document.createElement('ul');
+   k.periods.forEach(p=>ul.append(el('li',p.from+' – '+p.to+(p.events>1?' ('+p.events+' events)':''))));b.append(ul)});
+  b.append(el('p','Events less than 5 minutes apart are shown as one period. False alarms are left out. Today updates as events close.','mut'))}catch(x){b.textContent=x.message}}
+$('sday').onchange=showSummary;$('scopy').onclick=async()=>{try{await navigator.clipboard.writeText(sumText);$('scopy').textContent='Copied'}catch(x){$('scopy').textContent='Copy failed'}setTimeout(()=>$('scopy').textContent='Copy text',1500)};
+const NAMES={person:'Person',vehicle:'Vehicle',cat:'Cat',dog:'Dog',bird:'Bird',other:'Other',false_alarm:'False alarm'};
+let events=[],shown=24,picked=new Set();
+function chips(initial,otherText,onSave,saveText){
+ const set=new Set(initial),wrap=el('div'),row=el('div',null,'chips'),other=el('input');other.type='text';other.placeholder='What is it?';other.maxLength=40;other.value=otherText||'';
+ const paint=()=>{[...row.children].forEach(b=>{const on=set.has(b.dataset.k);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});other.hidden=!set.has('other')};
+ for(const [k,n] of Object.entries(NAMES)){const b=el('button',n);b.dataset.k=k;b.onclick=()=>{if(set.has(k))set.delete(k);else{if(k==='false_alarm')set.clear();else set.delete('false_alarm');set.add(k)}paint()};row.append(b)}
+ const save=el('button',saveText,'pri');save.onclick=()=>{if(!set.size&&!initial.length){alert('Choose at least one answer first.');return}onSave([...set],other.value)};
+ wrap.append(row,other,' ',save);paint();return wrap}
+async function sendReview(ids,labels,other){if(labels.includes('false_alarm')&&!confirm('Delete '+(ids.length>1?ids.length+' clips':'this clip')+' now? False alarm clips are removed immediately.'))return;try{await api('/api/review',{method:'POST',body:JSON.stringify({ids,labels,other})});ids.forEach(i=>picked.delete(i));await loadReview(true);refresh()}catch(x){alert(x.message)}}
+async function loadReview(keep){
+ try{const d=await api('/api/events');events=d.events;$('rinfo').textContent=`${d.waiting} waiting${d.expiring?' · '+d.expiring+' expire when the next day starts':''}`}catch(x){$('rinfo').textContent=x.message;return}
+ const sel=$('rday'),cur=sel.value;sel.replaceChildren(new Option('All days',''),...[...new Set(events.map(e=>e.date))].map(d=>new Option(d,d)));sel.value=[...sel.options].some(o=>o.value===cur)?cur:'';
+ if(!keep){shown=24;picked.clear()}draw()}
+let rf='waiting',lastIdx=-1;
+const FILTERS=[['waiting','Needs review'],['confirmed','Confirmed by AI'],['reviewed','Reviewed by you'],['all','All events']];
+const matchF=(e,f)=>f==='all'||(f==='waiting'&&e.status==='unsure'&&!e.review&&!e.open)||(f==='confirmed'&&e.status==='confirmed'&&!e.review)||(f==='reviewed'&&e.review);
+function filtered(){const d=$('rday').value;return events.filter(e=>(!d||e.date===d)&&matchF(e,rf))}
+function tabsF(){const d=$('rday').value,pool=events.filter(e=>!d||e.date===d);$('rfilters').replaceChildren(...FILTERS.map(([k,n])=>{const b=el('button',`${n} (${pool.filter(e=>matchF(e,k)).length})`,'seg'+(k===rf?' on':''));b.onclick=()=>{rf=k;shown=24;picked.clear();lastIdx=-1;draw()};return b}))}
+function paintSel(){document.querySelectorAll('.rc').forEach(c=>{const on=picked.has(c.dataset.id);c.classList.toggle('sel',on);c.querySelector('.tick').checked=on});batch()}
+function card(e,i,list){const c=el('div',null,'card rc'+(picked.has(e.id)?' sel':'')),shot=el('div',null,'shot'),img=el('img');c.dataset.id=e.id;img.loading='lazy';img.alt='Event picture';img.src='/api/event-image?id='+e.id;
+ const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 1 1');svg.setAttribute('preserveAspectRatio','none');
+ for(const [l,sc,x,y,w,h] of e.boxes){const r=document.createElementNS(NS,'rect');Object.entries({x,y,width:w,height:h}).forEach(a=>r.setAttribute(...a));if(l==='motion')r.setAttribute('class','mo');const t=document.createElementNS(NS,'title');t.textContent=l==='motion'?'movement':l+' '+sc;r.append(t);svg.append(r)}
+ const tick=el('input');tick.type='checkbox';tick.className='tick';tick.checked=picked.has(e.id);tick.disabled=e.open;tick.title='Select';tick.setAttribute('aria-label','Select this clip');
+ tick.onclick=ev=>{ev.stopPropagation();const on=tick.checked;if(ev.shiftKey&&lastIdx>=0){const [x,y]=[Math.min(lastIdx,i),Math.max(lastIdx,i)];list.slice(x,y+1).forEach(q=>{if(!q.open)on?picked.add(q.id):picked.delete(q.id)})}else on?picked.add(e.id):picked.delete(e.id);lastIdx=i;paintSel()};
+ const names=e.review?e.review.labels.map(l=>l==='other'&&e.review.other?e.review.other:NAMES[l]).join(', '):'';
+ const tag=el('span',e.review?'✓ '+names:e.status==='confirmed'?'AI: '+e.label.replaceAll('+',', '):'Unsure','tag '+(e.review?'ok':e.status==='confirmed'?'ai':'uns'));
+ shot.append(img,svg,tick,tag,el('span',`${clock(e.start)} · ${e.open?'happening now':hms(e.end-e.start)}`,'tm'));if(e.expiring)shot.append(el('span','Expires tomorrow','tag exp'));
+ shot.onclick=ev=>{if(e.open)return;if(picked.size){tick.checked=!tick.checked;tick.onclick({shiftKey:ev.shiftKey,stopPropagation(){}})}else watchEvent(e)};
+ const guess=Object.entries(e.guess).map(([k,v])=>`${k} ${Math.round(v*100)}%`).join(', ');
+ const info=el('div',`${e.date}${guess?' · AI saw: '+guess:' · movement only'}`,'mut');
+ const watch=el('button','▶ Watch');watch.onclick=()=>watchEvent(e);
+ const clipBtn=e.clip&&e.clip.status==='done'?el('button','🎞 Clip'):null;if(clipBtn)clipBtn.onclick=()=>openClip(e.clip);
+ c.append(shot,info);
+ if(!e.open)c.append(chips(e.review?e.review.labels:[],e.review?.other,(l,o)=>sendReview([e.id],l,o),'Save answer'));
+ const acts=el('div',null,'acts');acts.append(watch);if(clipBtn)acts.append(clipBtn);c.append(acts);return c}
+function draw(){tabsF();const list=filtered();$('cards').replaceChildren(...list.slice(0,shown).map((e,i)=>card(e,i,list)));if(!list.length)$('cards').append(el('p','Nothing here.','mut'));$('rmore').hidden=list.length<=shown;batch()}
+function batch(){$('batch').hidden=!picked.size;$('rev').classList.toggle('hasb',!!picked.size);$('rall').textContent=picked.size?'✕ Clear selection':'☑ Select all shown';if(!picked.size){$('bchips').replaceChildren();return}$('bcount').textContent=picked.size+' selected: label them together';
+ if(!$('bchips').children.length){$('bchips').append(chips([],'',(l,o)=>{if(confirm(`Apply to ${picked.size} events?`))sendReview([...picked],l,o)},'Apply to selected'))}}
+$('rday').onchange=()=>{shown=24;picked.clear();lastIdx=-1;draw()};$('rrefresh').onclick=()=>loadReview();const rio=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)&&!$('rmore').hidden){shown+=24;draw();rio.unobserve($('rmore'));rio.observe($('rmore'))}},{rootMargin:'800px'});rio.observe($('rmore'));
+$('rall').onclick=()=>{if(picked.size){picked.clear();paintSel();return}filtered().slice(0,Math.min(shown,200)).forEach(e=>{if(!e.open)picked.add(e.id)});paintSel()};
+async function openClip(c){const y=scrollY;mode='clip';view('clip');day=c.date;await showClipFiles();play(new URLSearchParams({date:c.date,name:c.name}),c.name,0,'/api/clip?');scrollY0=y;fromReview=true}
+async function watchEvent(e){if(e.clip&&e.clip.status==='done'){openClip(e.clip);return}let r;try{r=await api('/api/event-video?id='+e.id)}catch(x){alert(x.message);return}
+ if(r.pending){alert('This part is still being recorded. It can be played after the current hourly file is saved.');return}
+ if(r.missing){alert('No saved recording covers this event.');return}
+ const y=scrollY;mode='rec';view('lib');day=r.date;await showFiles();play(new URLSearchParams({date:r.date,name:r.name}),r.name,r.offset,'/api/video?',{start:r.offset+(e.start-e.clip_start),end:r.offset+(e.end-e.clip_start)},{a:r.offset,b:r.offset+(e.clip_end-e.clip_start)});scrollY0=y;fromReview=true}
+let zones=[],drawing=null;
+for(const id of ['dlevel','nlevel'])$(id).replaceChildren(...['low','medium','high'].map(x=>new Option(x,x)));
+function newPicture(){$('zimg').src='/api/detect/frame?t='+Date.now()}
+async function loadSettings(){try{const s=await api('/api/detect/settings');$('den').checked=s.enabled;$('dstart').value=s.day_start;$('nstart').value=s.night_start;$('dlevel').value=s.day;$('nlevel').value=s.night;zones=s.zones;drawZones();newPicture();$('dmsg').textContent=''}catch(x){$('dmsg').textContent=x.message}}
+function drawZones(){$('zbox').querySelectorAll('.zone').forEach(z=>z.remove());(drawing?[...zones,drawing.rect]:zones).forEach((z,i)=>{const d=el('div',null,'zone');['left','top','width','height'].forEach((k,j)=>d.style[k]=z[j]*100+'%');
+ if(i<zones.length){const x=el('button','×');x.setAttribute('aria-label','Remove zone');x.onpointerdown=ev=>ev.stopPropagation();x.onclick=()=>{zones.splice(i,1);drawZones();$('dmsg').textContent='Not saved yet'};d.append(x)}$('zbox').append(d)})}
+const point=ev=>{const r=$('zbox').getBoundingClientRect();return [Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(ev.clientY-r.top)/r.height))]};
+$('zbox').onpointerdown=ev=>{if(zones.length>=12)return;ev.preventDefault();$('zbox').setPointerCapture(ev.pointerId);const p=point(ev);drawing={from:p,rect:[...p,0,0]}};
+$('zbox').onpointermove=ev=>{if(!drawing)return;const [x,y]=point(ev),[a,b]=drawing.from;drawing.rect=[Math.min(a,x),Math.min(b,y),Math.abs(x-a),Math.abs(y-b)];drawZones()};
+$('zbox').onpointerup=$('zbox').onpointercancel=()=>{if(!drawing)return;const z=drawing.rect;drawing=null;if(z[2]>.02&&z[3]>.02){zones.push(z);$('dmsg').textContent='Not saved yet'}drawZones()};
+$('zpic').onclick=newPicture;
+$('dsave').onclick=async()=>{try{await api('/api/detect/settings',{method:'POST',body:JSON.stringify({enabled:$('den').checked,day_start:$('dstart').value,night_start:$('nstart').value,day:$('dlevel').value,night:$('nlevel').value,zones})});$('dmsg').textContent='Saved. The detector uses it within seconds.'}catch(x){$('dmsg').textContent=x.message}};
+boot();
+</script></body></html>

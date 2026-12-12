@@ -1,0 +1,114 @@
+name: ezcam
+x-log: &log
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+services:
+  go2rtc:
+    image: alexxit/go2rtc:latest
+    container_name: ezcam-go2rtc
+    network_mode: host
+    restart: unless-stopped
+    env_file: [/DATA/AppData/ezcam/camera.env]
+    environment:
+      TZ: Asia/Kolkata
+      CAMERA_HOST: 192.168.29.53
+      LAPTOP_IP: 192.168.29.135
+    volumes: ["./go2rtc.yaml:/config/go2rtc.yaml:ro"]
+    logging: *log
+
+  recorder:
+    build: .
+    image: ezcam-app:1
+    container_name: ezcam-recorder
+    command: ["python", "recorder.py"]
+    network_mode: host
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 40s
+    environment:
+      TZ: Asia/Kolkata
+      RETENTION_DAYS: "2"
+      MIN_FREE_GB: "20"
+      SEGMENT_SECONDS: "3600"
+    volumes: &vol
+      - "/home/lenovo/Downloads/Casa OS/EzCam/FootageStorage:/recordings"
+      - "/DATA/AppData/ezcam/data:/data"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json,time,sys; sys.exit(time.time()-json.load(open('/data/status.json'))['beat']>60)"]
+      interval: 30s
+    depends_on: [go2rtc]
+    logging: *log
+
+  detector:
+    build: { context: ., dockerfile: Dockerfile.detector }
+    image: ezcam-detector:1
+    container_name: ezcam-detector
+    command: ["python", "detector.py"]
+    network_mode: host
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 20s
+    cpu_shares: 256
+    mem_limit: 1g
+    devices: ["/dev/dri:/dev/dri"]
+    group_add: ["${RENDER_GID:-109}"]
+    environment:
+      TZ: Asia/Kolkata
+    volumes:
+      - "/home/lenovo/Downloads/Casa OS/EzCam/FootageStorage:/recordings:ro"
+      - "/DATA/AppData/ezcam/data:/data"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json,time,sys; sys.exit(time.time()-json.load(open('/data/detector.json'))['beat']>60)"]
+      interval: 30s
+    depends_on: [go2rtc]
+    logging: *log
+
+  clipper:
+    image: ezcam-app:1
+    pull_policy: never
+    container_name: ezcam-clipper
+    command: ["python", "clipper.py"]
+    network_mode: none
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 30s
+    cpu_shares: 128
+    mem_limit: 512m
+    environment:
+      TZ: Asia/Kolkata
+    volumes: *vol
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json,time,sys; sys.exit(time.time()-json.load(open('/data/clipper.json'))['beat']>120)"]
+      interval: 30s
+    logging: *log
+
+  web:
+    image: ezcam-app:1
+    pull_policy: never
+    container_name: ezcam-web
+    command: ["python", "web.py"]
+    network_mode: host
+    restart: unless-stopped
+    init: true
+    env_file: [/DATA/AppData/ezcam/web.env]
+    environment:
+      TZ: Asia/Kolkata
+      CAMERA_HOST: 192.168.29.53
+      WEB_PORT: "8091"
+    volumes: *vol
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8091/health', timeout=5)"]
+      interval: 30s
+    depends_on: [recorder, go2rtc]
+    logging: *log
+
+x-casaos:
+  architectures: [amd64]
+  main: web
+  title: { en_us: EZ Cam }
+  description: { en_us: "EZVIZ live view, recorder and detection" }
+  tagline: { en_us: "Home camera recorder" }
+  icon: http://192.168.29.135:8091/icon.svg
+  port_map: "8091"
+  scheme: http
+  index: /
