@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # EZ Cam (v1 + detection Phase 3)
 Own stack: `go2rtc` (camera, once) + `recorder` + `detector` + `clipper` + `web` (dashboard, port 8091).
 
@@ -48,3 +49,7 @@ Full removal also: `sudo rm -rf /DATA/AppData/ezcam` (deletes saved passwords an
 - Screen password is stored as plain text in an admin-only file (`web.env`).
 - This code folder is writable by anyone with access to the Samba share, and `setup.sh` runs as admin. Restrict the share.
 - Camera IP changed: `sudo bash set-camera-ip.sh NEW_IP`. Better: reserve the camera address in the router. Laptop IP changes: edit `docker-compose.yml`.
+=======
+# EZviz-detection-and-recording-docker
+Self-hosted CCTV with motion review using ezviz ip camera and rtsp via local network
+>>>>>>> e3a070553b7df440c8563e108aeff54ba20d7f12
